@@ -8,6 +8,14 @@ description: 原型标注工作流——用 AI 给已有前端原型生成"左�
 ## 触发场景
 已有前端原型（React/Vue/静态 HTML）+ 业务 PRD → 给页面加"左原型右标注"（页面区域挂业务规则，评审/研发不用翻长 PRD）。方法论源头：维他命课程 09《项目资料的版本管理与原型标注》+ 配套 Skill `vitamin-prototype-annotation`（老师提供，起点非终点）。
 
+## 边界铁律：说明只进标注，不进原型页面
+
+**原型页面上不许出现任何辅助说明文字**——待确认项、业务规则、「保存后生效方式」这类说明卡、字段下的「DMP 维护，CMS 只读」小字、页面顶部的逻辑解释条。除非真实环境本来就这么写。
+
+这条与标注的关系不是“两边都可以写”，而是**互斥分工**：原型只呈现真实形态（长相），标注承载说明/规则/待确认（逻辑）。在页面上再写一遍等于同一件事两处承载，评审分不清哪句是真页面上的、哪句是我们加的注释，还会反问“这系统怎么长这样”。判定：要删的内容**改写成 tooltip 或悬浮提示也不行**，它就是不该在原型里；该进标注的走标注，该进 PRD 的走 PRD 的待确认段。
+
+同时拉一条：**产品自己的设计想法（自创的条件组合面板、自创的勾选圈人能力）不许长在原型上**，除非真实环境有这个能力。复刻类任务里“我觉得这样更好用”是越界，不是增值。
+
 ## Standalone public Skill 的使用边界（2026-08-21）
 
 公开仓库 `prototype-annotation-skill` 只提供通用能力层：SKILL.md、runtime、schema、编译/安装脚本、参考资料与测试；它**不是下载后即可运行的独立标注产品**。
@@ -51,6 +59,8 @@ README 和对外介绍必须明确这条边界，避免把“公开可下载”�
 - 多份 config 分叉（PRD 侧 `annotations/` 与部署侧 `public/annotation-kit/`）会让新页标注根本没进 bundle；现象=某些页面点开无标注。修法：合并成单一 config（每条必须有 `markdownFile`+`blockId`），重编一次，并核对 bundle 条目数与覆盖页面清单。
 - 编译报 `unmapped source requirement` = 有 sourceRequirement 没被任何标注的 sourceRefs 引用 → 补 sourceRefs 或删过期需求条目。
 - 每条标注 `target.selector` 里的 `data-anno` 值必须能在 `src/` grep 到；弹窗类标注的锚点要挂在弹窗内元素上。交付前核：bundle 锚点集合 − src 里 data-anno 集合 = 缺失清单。
+- **grep 锚点必须用宽松匹配**：`data-anno={cond ? 'x' : 'y'}` 这种三元动态绑定用 `data-anno="x"` 是搜不到的，会误判成「失锚」并导致无谓的合并/重写。正确做法是 `grep -rn '<锚点名>' src`（不带引号），并把命中行读出来确认是静态还是动态。
+- **脚本加载方式是最隐蔽的整站失效点（2026-11-21 实锤，坏了整整三周）**：`index.html` 曾为绕开构建报错，把 `<script type="module" src="/annotation-kit/runtime.js">` 改成普通 `<script src=...>`；而 runtime.js 里用了 `import.meta.url`，普通脚本下直接抛 `Cannot use 'import.meta' outside a module`，整个运行时在挂载前就死了——现象是页面上彻底没有标注按钮和角标，bundle 内容却完全正常，所以从内容侧怎么查都查不出问题。铁律：① 改加载方式前先 grep runtime.js 有无 `import.meta`；② 修法是把 `import.meta.url` 换成 `document.currentScript.src` 兜底，而不是把 module 加回去（那会重新触发构建报错）；③ 交付验收必须实测「页面上角标真的出现」，不能只看 bundle JSON 合法、构建通过。
 
 ## 标注语言规范（产品视角，最重要）
 标注给【业务方/评审】看，不是给开发看——必须业务语言：
@@ -597,6 +607,18 @@ return listItems + tableRows;
 - `references/multi-project-rollout.md`：把标注系统铺到 wms/erp 的标准流程（初始化≠铺标注、路径用 Mac 本地、antd vs Shadcn 差异、部分项目 cron 只检测不自动部署需手动 --deploy、自检报告命名带项目名）
 - `scripts/embed_images.py`：评审PRD 交付前生成 base64 内嵌发布版（解决 Cursor 预览不能放大图 / 跨平台引用路径断）——见"评审PRD"章节"交出格式"条
 - `references/vitamin-new-version-comparison.md`：维生素新版 vitamin-prototype-annotation vs 我们的对比（0906）——他强在工程化/技术栈覆盖/诊断接口，我们强在业务语言+6-tab评审闭环+实战规范；融合=拿他工程化做底接我们产品视角。用户已定先不迭代。
+
+## runtime.js 八个已踩过的坑（改标注运行时前先看）
+
+- **清单条数必须等于角标数**：面板列表取自 `currentPageAnnotations()`，它做三层过滤——页面匹配、`screenState`（宿主 vs 弹窗，互斥）、`planMode`（`trigger`／`timer`，缺省通用）＋ 锚点存在性 `annotationTargetExists`。少任何一层，用户就会看到「清单 11 条、页面只出 5 个」并当成漏挂报上来。
+- **锚点别挂在 `groupIndex === 0` 这类可见序号上**：新建计划默认带一个标签组占住 0，行为组可见序号从 1 起，锚点永远挂不上。要挂「第一个同类组」就计算 `firstXVisibleIndex` 后以布尔 prop 传入。
+- **视口外的块不要直接 `continue` 跳过**：角标是 `position: fixed`，但跳过会让块滚进视口后也不补挂（滚动只做 rAF 重定位、不重扫）。正确做法是全量挂载 + 视口外贴右边缘按 30px 排队 + 点击时 `scrollIntoView` 再开说明。
+- **性能四件套**：预览态（未开标注）必须零 DOM 操作；测量用 120–180ms 尾部防抖；滚动走 rAF 重定位且只写 `transform`（角标 CSS 需 `left/top:0` + `will-change`）；MutationObserver 只监听 `childList`，别开 `attributes`（React 每次改 class 都会回调）。
+- **改了 `runtime.js` 必升 `index.html` 里的 `?v=xxxx`**，否则浏览器吃缓存，改完看着像没生效——这是「改了没用」误判的头号原因。
+- **聚焦红框用独立覆盖层，不要只加 outline**：`outline` 属于元素自身层叠上下文，会被层级更高的说明卡片盖住，现象是「点了角标什么都没画出来」。做法：往 `body` 插 `position: fixed` 的空 div，`z-index` 取 `zIndexBase + 6`（高于卡片 +3），按锚点 rect 描边、滚动同步、超时移除。
+- **说明卡片要避让标注区域**：打开卡片前取目标 rect，居中点在右半屏则卡片摆左、否则摆右，否则卡片盖住刚圈出的内容。
+- **面板列表要跟状态重渲染**：面板开着时切换定时型↔触发型、弹窗开合不会自动刷新列表；测量后比对块集合签名，变化才重渲染。
+- **锚点存在性要进清单过滤**：可选区块（未加行为组时的行为条件块）锚点不在 DOM，若仍计入清单，会出现「清单 7 条、页面 5 个角标」的错觉。
 
 ## 方法论锚点（用户原创，面试/方案可讲）
 - **技术转产品 = 经验判断 → 工具实证**（2026-08-09 用户洞察）：以前用技术经验判断"能否实现"（间接/可能过时），现在用 AI IDE 深度使用直接实证（做出来看，眼见为实）。技术底子给方向感/边界感，AI 工具给实证验证——forge 三件套就是此方法论落地（想法→让 Codex/Cursor 做出来→实测→拍板）。区别于纯 PM（缺方向感）/纯工程师（不深度用 AI 工具）的独特卡位。用户会把这叫"对 AI 许愿"（灵感→反复沟通打磨→沉淀成能力），一条灵感边做边变是常态，不是偏差。

@@ -183,6 +183,10 @@ Checkpoint:
 
 ## 参考文件
 
+## 行为铁律
+
+> 任何操作如可能影响 Hermes 的记忆/进程/状态（清缓存、重置、改配置、kill 进程等），必须先向用户预警並等他确认，绝不自行执行。此条优先於所有其他规则。
+
 - `references/design-md-template.md` — DESIGN.md 模板
 - `references/project-deliverables.md` — 项目打包规范（整包不打散、zip 不 tar.gz、发前验证）
 - `references/hermes-chat-api.py` — Hermes HTTP API 桥接脚本，将 `hermes chat -q` 暴露为 REST 端点。
@@ -218,6 +222,14 @@ PRD/mock **走查返修的完整 A2A 闭环**（grounding → 定位 code/doc/mo
 
 **Agent-to-Agent**：用户 ⇢ Hermes(我) ⇢ 反重力/Cursor/Codex。用户只做决策，我出五段曲指令，反重力执行。当前人工传话阶段，目标是用户一句话我直接调反重力结束。
 
+面试金句："我不是在用 AI 工具，是在指挥 AI 军团协作——每个 Agent 有自己的特长，我用方法论统一调度。"
+
+## 展示力金字塔
+
+面试/评审时按此层级递进：**文不如表，表不如图，图不如面。** 永远从最高层开始——先甩链接（完整可交互系统），被追问再翻底层文档。
+
+``` ...```
+ 
 ## 实战验证：Antigravity 前端生成模式
 
 以下模式在强盛科技进销存项目中经过 6 轮验证，轮轮 `npm run build` 零错误。
@@ -265,6 +277,22 @@ Request:
 
 ## 五段曲与三原则
 
+## 六层约束体系
+
+给 AI 生成代码前，六个文件锁死质量。五段曲之前先确保就位：
+
+| 层级 | 文件 | 管什么 |
+|:--|:--|:--|
+| 🏗 业务 | `context/` | 做什么/不做什么/规则/术语 |
+| 📋 文档 | `AGENTS.md` | PRD怎么写/已知坑/走查标准 |
+| 🎨 视觉 | `DESIGN.md` | 颜色/字体/圆角/间距/状态标签配色 |
+| 🚦 执行 | 五段曲红线禁止 | 本次任务边界/不改什么 |
+| 🛡 底线 | 行为铁律 | 任何可能影响记忆/进程的操作必须先预警 |
+
+DESIGN.md 格式见 Google Labs Code 的 `design.md` 仓库——YAML front matter(token) + Markdown body(rationale)，Agent 可读可 lint。放项目根目录，AGENTS.md 中写明"做 UI 前必读 DESIGN.md"。
+
+展示力金字塔：**文不如表，表不如页，页不如面**。面试优先展示可操作的界面和系统，文档作为底层支撑。
+
 五段曲 = Context → Request → Output format → 红线禁止 → Checkpoint
 
 三原则 = 指令层防跑偏 / 文件层防冲突 / 人脑层防过载
@@ -279,6 +307,7 @@ PRD 文档（.md）和前端源码（.tsx）不能混在一条指令里——Man
 
 **3. Output format 和 Checkpoint 不能因为"任务简单"就省略。**
 五段式的最小组合是 Context + Request + 红线禁止，但 Output format 和 Checkpoint 不可省略——Output format 是验证抓手(让 executor 交出逐文件差异)，Checkpoint 是自主执行授权(做完再汇报)。缺任何一段都会让用户验收少锚点或 Agent 频繁打断。
+```
 
 ### 三原则详解
 
