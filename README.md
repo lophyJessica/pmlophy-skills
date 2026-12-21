@@ -198,7 +198,7 @@
 | Codex | `~/.codex/skills` |
 | TRAE | `~/.trae/skills`、`~/.trae-cn/skills` |
 | WorkBuddy | `~/.workbuddy/skills`、`~/.workbuddy-ai/skills` |
-| 反重力 Antigravity | `~/.gemini/config/skills`（全局用户技能；`builtin/skills` 是官方内置，别动） |
+| 反重力 Antigravity | 不走软链：Windows 的 `~/.gemini/config/skills.json` 直接指向真源 `skills/`（只扫一层，skill 必须一级平铺）；`builtin/skills` 是官方内置，别动 |
 | Qoder | **`~/.claude/skills`（与 Claude Code 共用同一用户级目录）**；项目级 `<项目>/.claude/skills`、`<项目>/.qoder/skills`；应用包内 `Qoder.app/Contents/Resources/*/skills` 是内置，别动 |
 
 不要动的目录：`builtin/*`、`design_libraries/*`、`connectors/*`、`security-resources/*`、`memories/*`、`tests/*`，以及项目自带的 `<项目>/skills`。

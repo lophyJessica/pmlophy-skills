@@ -25,8 +25,7 @@ $candidates = @(
     (Join-Path $home_ '.trae\skills'),
     (Join-Path $home_ '.trae-cn\skills'),
     (Join-Path $home_ '.workbuddy\skills'),
-    (Join-Path $home_ '.workbuddy-ai\skills'),
-    (Join-Path $home_ '.gemini\config\skills')
+    (Join-Path $home_ '.workbuddy-ai\skills')
 )
 $targets = @()
 foreach ($c in $candidates) {
