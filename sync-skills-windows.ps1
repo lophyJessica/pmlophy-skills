@@ -4,7 +4,8 @@
 # 用法：由 sync-skills-windows.bat 调用，或直接 powershell -ExecutionPolicy Bypass -File sync-skills-windows.ps1
 
 param(
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$IncludeAntigravity
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,6 +28,7 @@ $candidates = @(
     (Join-Path $home_ '.workbuddy\skills'),
     (Join-Path $home_ '.workbuddy-ai\skills')
 )
+if ($IncludeAntigravity) { $candidates += (Join-Path $home_ '.gemini\config\skills') }
 $targets = @()
 foreach ($c in $candidates) {
     if ($c -eq $hub) { $targets += $c; continue }
