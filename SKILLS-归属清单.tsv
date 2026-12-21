@@ -173,3 +173,4 @@ vps-git-push-setup	杰西卡专属	留在 VPS，不入库	(root)	无	依赖 VPS/
 vps-hermes-migration	杰西卡专属	留在 VPS，不入库	productivity	无	依赖 VPS/Hermes 本体/飞书通道/我的记忆与会话	把 Hermes Agent 从一台 VPS 无缝迁移到另一台 —— 打包家当、传输、装本体、恢复数据、切网关，尤其是 cutover 时补
 weekly-review-planning	杰西卡专属	留在 VPS，不入库	productivity	无	我的作业流程/个人事项，本地 agent 不会用	Weekly reset: commitments, stalled work, next-week plan.
 work-daily-report	杰西卡专属	留在 VPS，不入库	productivity	无	我的作业流程/个人事项，本地 agent 不会用	Use when 要写工作日报。P/D/C/A 四段，严格回扣，只认交付物。
+xlsx-cache-cleaner	共享	入库（本地→仓库）	productivity	有	产出物为文档/代码/前端/方法论，本地 agent 同样要跑	清除xlsx的缓存：诊断并无损清理虚胖 .xlsx（WPS DISPIMG 孤儿缓存、WpsReserved_CellImgList 重复图、未引用 xl/media），含脚本与逐格校验。

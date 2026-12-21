@@ -106,6 +106,10 @@
 
 评审PRD变更回写权威源。靠 `scripts/diff_backfill.py` 对比评审PRD vs 权威源（字段清单/主PRD）输出三层待回写清单（确定差异/需人工确认/一致），以评审PRD为主回写覆盖，回写后重跑 diff 校验。内置字段别名归一、来源降噪、必填归一，避免把"表述不同"误判成本质差异。与 prd-backfill（代码→PRD）方向相反。
 
+### `xlsx-cache-cleaner`
+
+清除xlsx的缓存。诊断并无损清理体积虚胖的 `.xlsx` 文件，尤其是 **WPS ↔ Microsoft Excel 混用**后「删了很多 Sheet 但文件大小没变」的场景。内置 `scripts/clean_xlsx_cache.py`，单条命令完成：动态定位 `xl/cellimages.xml` 与 `WpsReserved_CellImgList` 隐藏表下的 `drawing*.xml`、清理已删 Sheet 残留的孤儿 `DISPIMG` 与未引用 `xl/media/*`、对跨 `.rels` 的重复图片按 SHA-256 合并去重（保留原图画质，默认输出 `-已清理.xlsx` 不覆盖原件）、识别 DLP `%TSD-Header` 加密与非图片膨胀告警，并自动跑完 ZIP CRC / XML 语法 / `.rels` 完整性 / 图片哈希 / `openpyxl` 逐单元格比对校验。
+
 ## 内外销与私域取数
 
 ### `cross-market-feature-diff`
